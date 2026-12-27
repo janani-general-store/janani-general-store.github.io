@@ -2,21 +2,28 @@
 <html lang="bn"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Admin | জননী জেনারেল স্টোর</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#eef6ef;padding:16px}
-.box{background:#fff;border-radius:14px;padding:16px;margin:14px auto;max-width:700px;box-shadow:0 2px 8px #0002}
+.box{background:#fff;border-radius:14px;padding:16px;margin:14px auto;max-width:700px}
 input{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
 button{border:0;color:#fff;padding:13px 18px;border-radius:10px;font-size:16px;font-weight:bold;margin:4px}
 .green{background:#0a7a42}.orange{background:#ff9800}.red{background:#d32f2f}
 .item{border-bottom:1px solid #ddd;padding:10px 0}.item img{width:70px;height:70px;object-fit:cover;border-radius:8px}
-.hide{display:none}h1,h2{color:#075e32}.small{color:#555}
-</style></head><body>
+.hide{display:none}h1,h2{color:#075e32}
+</style>
+<script>
+function doLogin(){
+var p=document.getElementById("pass").value;
+if(p!=="Fahu@#12#"){alert("Password vul");return}
+document.getElementById("loginBox").style.display="none";
+document.getElementById("panel").style.display="block";
+loadData();
+}
+</script></head><body>
 <div class="box" id="loginBox"><h1>🔐 Admin Login</h1>
 <input id="pass" type="password" placeholder="Password">
-<button class="green" id="loginBtn">Login</button></div>
-<div id="panel" class="hide">
+<button class="green" onclick="doLogin()">Login</button></div>
+<div id="panel" style="display:none">
 <div class="box"><h1>🌾 জননী জেনারেল স্টোর Admin</h1>
 <p>👀 মোট visitor: <b id="views">0</b></p>
 <p>📅 আজকের visitor: <b id="todayViews">0</b></p></div>
@@ -24,62 +31,57 @@ button{border:0;color:#fff;padding:13px 18px;border-radius:10px;font-size:16px;f
 <input id="pname" placeholder="পণ্যের নাম">
 <input id="pcat" list="catlist" placeholder="ক্যাটাগরি বাছাই করো বা নিজে লিখো: হাঁস / তেল">
 <datalist id="catlist"></datalist>
-<p class="small">মাছ, মুরগি, গরু, চাল-আটা, অন্যান্য ছাড়া যেকোনো নাম নিজে লিখলেই হবে।</p>
 <input id="punit" placeholder="পরিমাণ, যেমন: 25 কেজি বস্তা">
 <input id="pprice" type="number" placeholder="দাম">
 <input id="pold" type="number" placeholder="আগের দাম (না থাকলে খালি)">
 <input id="pimg" placeholder="ছবির link (না থাকলে খালি)">
 <p>অথবা মোবাইল থেকে ছবি নাও:</p><input id="pfile" type="file" accept="image/*">
-<button class="green" id="saveBtn">Save</button>
-<button class="orange" id="clearBtn">নতুন ফর্ম</button></div>
-<div class="box"><h2>🛒 সব পণ্য</h2><div id="list"></div></div>
+<button class="green" onclick="saveP()">Save</button>
+<button class="orange" onclick="clearForm()">নতুন ফর্ম</button></div>
+<div class="box"><h2>🛒 সব পণ্য</h2><div id="list">Load hoitese...</div></div>
 </div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-var PASS="Fahu@#12#";
-var $=function(id){return document.getElementById(id)};
+var db=null,products={},editId="",imgData="",cats=["মাছ","মুরগি","গরু","চাল-আটা","অন্যান্য"];
+try{
 firebase.initializeApp({apiKey:"AIzaSyCkcigEtMDnok80H4nz2uX28a9cge84wPo",authDomain:"janani-store.firebaseapp.com",databaseURL:"https://janani-store-default-rtdb.firebaseio.com",projectId:"janani-store",storageBucket:"janani-store.firebasestorage.app",messagingSenderId:"110596803764",appId:"1:110596803764:web:0814c5ff7fc2dee49bdbe1"});
-var products={},editId="",imgData="",cats=["মাছ","মুরগি","গরু","চাল-আটা","অন্যান্য"];
-$("loginBtn").onclick=function(){
-if($("pass").value!==PASS){alert("Password vul");return}
-$("loginBox").classList.add("hide");
-$("panel").classList.remove("hide");load()};
-function load(){
-firebase.database().ref("stats/views").on("value",function(s){$("views").innerText=s.val()||0});
-firebase.database().ref("stats/daily/"+new Date().toISOString().slice(0,10)).on("value",function(s){$("todayViews").innerText=s.val()||0});
-firebase.database().ref("categories").on("value",function(s){
-var extra=Object.values(s.val()||{});
-cats=["মাছ","মুরগি","গরু","চাল-আটা","অন্যান্য"].concat(extra);
+db=firebase.database();
+}catch(e){alert("Firebase load hoy nai: "+e.message)}
+function $(id){return document.getElementById(id)}
+function loadData(){if(!db)return;
+db.ref("stats/views").on("value",function(s){$("views").innerText=s.val()||0});
+db.ref("stats/daily/"+new Date().toISOString().slice(0,10)).on("value",function(s){$("todayViews").innerText=s.val()||0});
+db.ref("categories").on("value",function(s){
+cats=["মাছ","মুরগি","গরু","চাল-আটা","অন্যান্য"].concat(Object.values(s.val()||{}));
 cats=cats.filter(function(c,i){return cats.indexOf(c)===i});
 $("catlist").innerHTML=cats.map(function(c){return '<option value="'+c+'">'}).join("")});
-firebase.database().ref("products").on("value",function(s){products=s.val()||{};draw()})}
-$("pfile").onchange=function(){var f=$("pfile").files[0];if(!f)return;
+db.ref("products").on("value",function(s){products=s.val()||{};draw()})}
+document.getElementById("pfile").onchange=function(){var f=this.files[0];if(!f)return;
 var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
 var c=document.createElement("canvas"),w=Math.min(700,im.width);
 c.width=w;c.height=im.height*w/im.width;
 c.getContext("2d").drawImage(im,0,0,c.width,c.height);
 imgData=c.toDataURL("image/jpeg",0.7);alert("Chobi neya hoise")};im.src=r.result};r.readAsDataURL(f)};
-$("saveBtn").onclick=function(){
-if(!$("pname").value||!$("pprice").value){alert("Nam ar dam dao");return}
+function saveP(){if(!$("pname").value||!$("pprice").value){alert("Nam ar dam dao");return}
 var cat=$("pcat").value.trim()||"অন্যান্য";
-if(cats.indexOf(cat)<0)firebase.database().ref("categories").push(cat);
+if(cats.indexOf(cat)<0)db.ref("categories").push(cat);
 var d={name:$("pname").value,cat:cat,unit:$("punit").value,price:+$("pprice").value,
 oldprice:$("pold").value?+$("pold").value:"",img:imgData||$("pimg").value};
-var ref=editId?firebase.database().ref("products/"+editId):firebase.database().ref("products").push();
-ref.set(d).then(function(){alert("Save hoise");clearForm()})};
+var ref=editId?db.ref("products/"+editId):db.ref("products").push();
+ref.set(d).then(function(){alert("Save hoise");clearForm()})}
 function clearForm(){editId="";imgData="";$("formTitle").innerText="➕ নতুন পণ্য যোগ";
 ["pname","pcat","punit","pprice","pold","pimg","pfile"].forEach(function(i){$(i).value=""})}
-$("clearBtn").onclick=clearForm;
 function draw(){var h="";for(var id in products){var p=products[id];
 h+='<div class="item">'+(p.img?'<img src="'+p.img+'"><br>':"")+
 "<b>"+(p.name||"")+"</b> ("+(p.cat||"")+")<br>"+(p.unit||"")+" - ৳"+(p.price||0)+"<br>"+
 '<button class="orange" onclick="editP(\''+id+'\')">Edit</button>'+
 '<button class="red" onclick="delP(\''+id+'\')">Delete</button></div>'}
 $("list").innerHTML=h||"Ponno nai"}
-window.editP=function(id){var p=products[id];editId=id;imgData="";
+function editP(id){var p=products[id];editId=id;imgData="";
 $("formTitle").innerText="✏️ পণ্য বদলাও";$("pname").value=p.name||"";$("pcat").value=p.cat||"";
 $("punit").value=p.unit||"";$("pprice").value=p.price||"";$("pold").value=p.oldprice||"";
-var im=p.img||"";
-if(im.length>200){imgData=im;$("pimg").value=""}else{$("pimg").value=im}
-window.scrollTo(0,0)};
-window.delP=function(id){if(confirm("Delete korba?"))firebase.database().ref("products/"+id).remove()};
+var im=p.img||"";if(im.length>200){imgData=im;$("pimg").value=""}else{$("pimg").value=im}
+window.scrollTo(0,0)}
+function delP(id){if(confirm("Delete korba?"))db.ref("products/"+id).remove()}
 </script></body></html>
