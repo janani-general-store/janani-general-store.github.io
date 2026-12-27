@@ -19,6 +19,8 @@
 @keyframes move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .banner{color:#fff;text-align:center;padding:55px 14px;transition:background .8s}
 .banner h1{font-size:38px;margin:0;transition:opacity .5s}.banner p{font-size:19px;transition:opacity .5s}
+.sold{background:#fff;margin:16px;border-radius:16px;padding:18px;text-align:center;box-shadow:0 2px 8px #0002}
+.sold b{color:#e65100;font-size:34px}.sold p{margin:5px;color:#075e32;font-weight:bold}
 .catcards{display:flex;gap:12px;overflow-x:auto;padding:16px}
 .catcard{background:#fff;border-radius:16px;padding:18px 10px;min-width:118px;text-align:center;box-shadow:0 2px 8px #0002;cursor:pointer}
 .catcard div{font-size:46px}.catcard b{display:block;margin-top:8px}
@@ -33,6 +35,10 @@ h2.sec{color:#075e32;font-size:27px}
 .btns{display:flex;gap:10px;padding:14px 18px 0}
 .btns button{flex:1;border:0;color:#fff;padding:15px;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
 .add{background:#0a7a42}.buy{background:#ff9800}
+.review{background:#fff;border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #0002}
+.review .star{color:#ff9800;font-size:20px}
+.rform{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 8px #0002}
+.rform input,.rform select,.rform textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
 #cartBox{position:fixed;top:0;right:0;width:min(92vw,420px);height:100%;background:#fff;z-index:20;padding:20px;overflow:auto;box-shadow:-3px 0 15px #0004}
 #cartBox input{width:100%;padding:14px;margin:8px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
 .hide{display:none}.qty button{width:34px;height:34px;font-size:20px}
@@ -46,13 +52,20 @@ footer{background:#075e32;color:#fff;text-align:center;padding:22px;line-height:
 <button class="cartb" onclick="showCart()">🛒<br><span id="count">0</span></button></div>
 <div class="cats"><div id="catmove"></div></div>
 <div class="banner" id="banner" style="background:#e65100"><h1 id="btitle">🐔 ব্রয়লার ফিড</h1><p id="bsub">খামারিদের জন্য বিশেষ অফার</p></div>
+<div class="sold"><b><span id="soldCount">19,000</span>+</b><p>✅ সফল Sell সম্পন্ন</p></div>
 <div class="catcards">
 <div class="catcard" onclick="go('মাছ')"><div>🐟</div><b>মাছের খাবার</b></div>
 <div class="catcard" onclick="go('মুরগি')"><div>🐔</div><b>মুরগির খাবার</b></div>
 <div class="catcard" onclick="go('গরু')"><div>🐄</div><b>গরুর খাবার</b></div>
 <div class="catcard" onclick="go('চাল-আটা')"><div>🍚</div><b>চাল-আটা</b></div>
 <div class="catcard" onclick="go('মুদি')"><div>🛒</div><b>মুদি মাল</b></div></div>
-<div class="wrap"><div id="list"></div><p id="empty" class="small">Product load hoitese...</p></div>
+<div class="wrap"><div id="list"></div><p id="empty" class="small">Product load hoitese...</p>
+<h2 class="sec">⭐ Customer Review</h2><div id="reviews"></div>
+<div class="rform"><h3>আপনার Review দিন</h3>
+<input id="rname" placeholder="আপনার নাম">
+<select id="rstar"><option value="5">⭐⭐⭐⭐⭐ 5</option><option value="4">⭐⭐⭐⭐ 4</option><option value="3">⭐⭐⭐ 3</option><option value="2">⭐⭐ 2</option><option value="1">⭐ 1</option></select>
+<textarea id="rtext" placeholder="কেমন লেগেছে লিখুন..."></textarea>
+<button class="orderbtn" onclick="sendReview()">Review পাঠান</button></div></div>
 <div id="cartBox" class="hide"><button class="close" onclick="cartBox.classList.add('hide')">❌</button>
 <h2>🛒 Cart</h2><div id="items"></div>
 <h3>Total: ৳<span id="total">0</span></h3>
@@ -75,9 +88,18 @@ btitle.innerText=banners[bi][0];bsub.innerText=banners[bi][1];
 banner.style.background=banners[bi][2];
 btitle.style.opacity=1;bsub.style.opacity=1},500)},3000);
 firebase.initializeApp({apiKey:"AIzaSyCkcigEtMDnok80H4nz2uX28a9cge84wPo",authDomain:"janani-store.firebaseapp.com",databaseURL:"https://janani-store-default-rtdb.firebaseio.com",projectId:"janani-store",storageBucket:"janani-store.firebasestorage.app",messagingSenderId:"110596803764",appId:"1:110596803764:web:0814c5ff7fc2dee49bdbe1"});
+const db=firebase.database();
 if(!sessionStorage.getItem("visited")){sessionStorage.setItem("visited","1");
-firebase.database().ref("stats/views").transaction(v=>(v||0)+1);
-firebase.database().ref("stats/daily/"+new Date().toISOString().slice(0,10)).transaction(v=>(v||0)+1);}
+db.ref("stats/views").transaction(v=>(v||0)+1);
+db.ref("stats/daily/"+new Date().toISOString().slice(0,10)).transaction(v=>(v||0)+1);}
+db.ref("stats/sales").on("value",s=>{soldCount.innerText=(19000+(s.val()||0)).toLocaleString("en-US")});
+db.ref("reviews").limitToLast(50).on("value",s=>{let h="",a=[];
+s.forEach(c=>a.push(c.val()));a.reverse();
+for(let r of a)h+=`<div class="review"><b>${r.name||"Customer"}</b><div class="star">${"⭐".repeat(r.star||5)}</div><p>${r.text||""}</p></div>`;
+reviews.innerHTML=h||"<p>এখনো review নাই। প্রথম review টা আপনিই দিন!</p>"});
+function sendReview(){if(!rname.value||!rtext.value)return alert("নাম আর review লিখুন");
+db.ref("reviews").push({name:rname.value,star:+rstar.value,text:rtext.value,time:Date.now()});
+rname.value="";rtext.value="";alert("ধন্যবাদ! Review যোগ হয়েছে।")}
 let products={},cart={};
 const secs=[["মাছ","🐟 মাছের খাবার ও পণ্য"],["মুরগি","🐔 মুরগির খাবার"],["গরু","🐄 গরুর মোটা-তাজা খাবার"],["চাল-আটা","🍚 চাল ও আটা"],["মুদি","🛒 পাইকারি মুদি মাল"]];
 function catOf(p){let c=((p.cat||p.category||"")+" "+(p.name||p.title||"")).toLowerCase();
@@ -86,7 +108,7 @@ if(c.includes("মুরগি")||c.includes("murg")||c.includes("ব্রয�
 if(c.includes("গরু")||c.includes("goru")||c.includes("ভুষি"))return"গরু";
 if(c.includes("চাল")||c.includes("আটা")||c.includes("chal")||c.includes("ata"))return"চাল-আটা";
 return"মুদি"}
-firebase.database().ref("products").on("value",s=>{products=s.val()||{};draw()},
+db.ref("products").on("value",s=>{products=s.val()||{};draw()},
 e=>{empty.innerText="Product load hoy nai: "+e.message});
 function go(c){let e=document.getElementById("sec-"+c);if(e)e.scrollIntoView()}
 function draw(){let q=search.value.toLowerCase(),h="",n=0;
@@ -111,6 +133,7 @@ count.innerText=c;total.innerText=t;items.innerHTML=h||"<p>Cart খালি।<
 function showCart(){upd();cartBox.classList.remove("hide")}
 function order(){if(!Object.keys(cart).length)return alert("আগে Cart এ পণ্য দিন");
 if(!cname.value||!cphone.value||!caddr.value)return alert("নাম, মোবাইল আর ঠিকানা দিন");
+db.ref("stats/sales").transaction(v=>(v||0)+1);
 let m="আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।%0A%0A",t=0;
 for(let id in cart){let p=products[id],pr=p.price||0;t+=pr*cart[id];
 m+=`${p.name||p.title||"পণ্য"} (${p.unit||""}) - ৳${pr} x ${cart[id]} = ৳${pr*cart[id]}%0A`}
