@@ -5,11 +5,12 @@
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#eef6ef;padding:16px}
 .box{background:#fff;border-radius:14px;padding:16px;margin:14px auto;max-width:700px}
-input{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
+input,textarea,select{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
+textarea{height:180px;line-height:1.6}
 button{border:0;color:#fff;padding:13px 18px;border-radius:10px;font-size:16px;font-weight:bold;margin:4px}
 .green{background:#0a7a42}.orange{background:#ff9800}.red{background:#d32f2f}
 .item{border-bottom:1px solid #ddd;padding:10px 0}.item img{width:70px;height:70px;object-fit:cover;border-radius:8px}
-.hide{display:none}h1,h2{color:#075e32}
+h1,h2{color:#075e32}
 </style>
 <script>
 function doLogin(){
@@ -34,6 +35,15 @@ loadData();
 <input id="punit" placeholder="পরিমাণ, যেমন: 25 কেজি বস্তা">
 <input id="pprice" type="number" placeholder="দাম">
 <input id="pold" type="number" placeholder="আগের দাম (না থাকলে খালি)">
+<select id="pstock"><option value="yes">✅ স্টকে আছে</option><option value="no">❌ স্টকে নাই</option></select>
+<input id="psold" type="number" placeholder="কত Sell হয়েছে, যেমন: 19000 (না থাকলে খালি)">
+<textarea id="pdesc" placeholder="পণ্যের বর্ণনা লিখো। যেমন:
+- পণ্যের নাম: ব্রয়লার গ্রোয়ার ফিড
+- ধরন: Broiler Grower Feed
+- ব্যবহার: ব্রয়লার মুরগির জন্য
+- উপকারিতা: দ্রুত ওজন বাড়াতে সহায়ক
+
+বিক্রেতা: জননী জেনারেল স্টোর"></textarea>
 <input id="pimg" placeholder="ছবির link (না থাকলে খালি)">
 <p>অথবা মোবাইল থেকে ছবি নাও:</p><input id="pfile" type="file" accept="image/*">
 <button class="green" onclick="saveP()">Save</button>
@@ -67,11 +77,13 @@ function saveP(){if(!$("pname").value||!$("pprice").value){alert("Nam ar dam dao
 var cat=$("pcat").value.trim()||"অন্যান্য";
 if(cats.indexOf(cat)<0)db.ref("categories").push(cat);
 var d={name:$("pname").value,cat:cat,unit:$("punit").value,price:+$("pprice").value,
-oldprice:$("pold").value?+$("pold").value:"",img:imgData||$("pimg").value};
+oldprice:$("pold").value?+$("pold").value:"",img:imgData||$("pimg").value,
+desc:$("pdesc").value,stock:$("pstock").value,sold:$("psold").value?+$("psold").value:""};
 var ref=editId?db.ref("products/"+editId):db.ref("products").push();
 ref.set(d).then(function(){alert("Save hoise");clearForm()})}
 function clearForm(){editId="";imgData="";$("formTitle").innerText="➕ নতুন পণ্য যোগ";
-["pname","pcat","punit","pprice","pold","pimg","pfile"].forEach(function(i){$(i).value=""})}
+["pname","pcat","punit","pprice","pold","pimg","pfile","pdesc","psold"].forEach(function(i){$(i).value=""});
+$("pstock").value="yes"}
 function draw(){var h="";for(var id in products){var p=products[id];
 h+='<div class="item">'+(p.img?'<img src="'+p.img+'"><br>':"")+
 "<b>"+(p.name||"")+"</b> ("+(p.cat||"")+")<br>"+(p.unit||"")+" - ৳"+(p.price||0)+"<br>"+
@@ -81,6 +93,7 @@ $("list").innerHTML=h||"Ponno nai"}
 function editP(id){var p=products[id];editId=id;imgData="";
 $("formTitle").innerText="✏️ পণ্য বদলাও";$("pname").value=p.name||"";$("pcat").value=p.cat||"";
 $("punit").value=p.unit||"";$("pprice").value=p.price||"";$("pold").value=p.oldprice||"";
+$("pdesc").value=p.desc||"";$("pstock").value=p.stock||"yes";$("psold").value=p.sold||"";
 var im=p.img||"";if(im.length>200){imgData=im;$("pimg").value=""}else{$("pimg").value=im}
 window.scrollTo(0,0)}
 function delP(id){if(confirm("Delete korba?"))db.ref("products/"+id).remove()}
