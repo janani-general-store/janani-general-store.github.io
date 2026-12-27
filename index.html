@@ -15,7 +15,7 @@
 .cartb{background:#ff9800;color:#fff;border:0;width:58px;height:58px;border-radius:50%;font-size:15px}
 .cats{background:#0a7a42;display:flex;gap:18px;overflow-x:auto;padding:12px;color:#fff;font-weight:bold;white-space:nowrap}
 .cats span{cursor:pointer}
-.banner{background:#1565c0;color:#fff;text-align:center;padding:55px 14px}
+.banner{background:#1565c0;color:#fff;text-align:center;padding:55px 14px;transition:background .5s}
 .banner h1{font-size:38px;margin:0}.banner p{font-size:19px}
 .catcards{display:flex;gap:12px;overflow-x:auto;padding:16px}
 .catcard{background:#fff;border-radius:16px;padding:18px 10px;min-width:118px;text-align:center;box-shadow:0 2px 8px #0002;cursor:pointer}
@@ -45,7 +45,7 @@ footer{background:#075e32;color:#fff;text-align:center;padding:22px;line-height:
 <span onclick="go('মাছ')">🐟 মাছ</span><span onclick="go('মুরগি')">🐔 মুরগি</span>
 <span onclick="go('গরু')">🐄 গরু</span><span onclick="go('চাল-আটা')">🍚 চাল-আটা</span>
 <span onclick="go('অন্যান্য')">🛒 অন্যান্য</span></div>
-<div class="banner"><h1>🍚 পাইকারি চাল-আটা</h1><p>দোকানদারদের জন্য সেরা রেট</p></div>
+<div class="banner" id="banner"><h1 id="btitle">🍚 পাইকারি চাল-আটা</h1><p id="bsub">দোকানদারদের জন্য সেরা রেট</p></div>
 <div class="catcards">
 <div class="catcard" onclick="go('মাছ')"><div>🐟</div><b>মাছের খাবার</b></div>
 <div class="catcard" onclick="go('মুরগি')"><div>🐔</div><b>মুরগির খাবার</b></div>
@@ -61,6 +61,15 @@ footer{background:#075e32;color:#fff;text-align:center;padding:22px;line-height:
 <button class="orderbtn" onclick="order()">WhatsApp এ অর্ডার পাঠান</button></div>
 <footer>জননী জেনারেল স্টোর<br>উগারিয়া গ্রাম, কালাম শপিং কমপ্লেক্স, শাহরাস্তি, চাঁদপুর<br>📞 01725010263, 01974622345, 01718090945<br>WhatsApp: 01842880995</footer>
 <script>
+const banners=[
+["🍚 পাইকারি চাল-আটা","দোকানদারদের জন্য সেরা রেট","#1565c0"],
+["🐟 মাছের খাবার","সব ধরনের মাছের খাবার সেরা রেটে","#00838f"],
+["🐔 মুরগির খাবার","ব্রয়লার, লেয়ার, সোনালি মুরগির খাবার","#e65100"],
+["🐄 গরুর খাবার","গরুর মোটা-তাজা খাবার","#2e7d32"]];
+let bi=0;
+setInterval(()=>{bi=(bi+1)%banners.length;
+btitle.innerText=banners[bi][0];bsub.innerText=banners[bi][1];
+banner.style.background=banners[bi][2]},3000);
 firebase.initializeApp({apiKey:"AIzaSyCkcigEtMDnok80H4nz2uX28a9cge84wPo",authDomain:"janani-store.firebaseapp.com",databaseURL:"https://janani-store-default-rtdb.firebaseio.com",projectId:"janani-store",storageBucket:"janani-store.firebasestorage.app",messagingSenderId:"110596803764",appId:"1:110596803764:web:0814c5ff7fc2dee49bdbe1"});
 if(!sessionStorage.getItem("visited")){sessionStorage.setItem("visited","1");
 firebase.database().ref("stats/views").transaction(v=>(v||0)+1);
