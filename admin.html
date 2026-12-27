@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin | জননী জেনারেল স্টোর</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#eef6ef;padding:16px}
+.box{background:#fff;border-radius:14px;padding:16px;margin:14px auto;max-width:700px;box-shadow:0 2px 8px #0002}
+input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
+button{border:0;color:#fff;padding:13px 18px;border-radius:10px;font-size:16px;font-weight:bold;margin:4px}
+.green{background:#0a7a42}.orange{background:#ff9800}.red{background:#d32f2f}
+.item{border-bottom:1px solid #ddd;padding:10px 0}.item img{width:70px;height:70px;object-fit:cover;border-radius:8px}
+.hide{display:none}h1,h2{color:#075e32}
+</style></head><body>
+<div class="box" id="loginBox"><h1>🔐 Admin Login</h1>
+<input id="pass" type="password" placeholder="Password">
+<button class="green" onclick="login()">Login</button></div>
+<div id="panel" class="hide">
+<div class="box"><h1>🌾 জননী জেনারেল স্টোর Admin</h1>
+<p>👀 মোট visitor: <b id="views">0</b></p>
+<p>📅 আজকের visitor: <b id="todayViews">0</b></p></div>
+<div class="box"><h2 id="formTitle">➕ নতুন পণ্য যোগ</h2>
+<input id="pname" placeholder="পণ্যের নাম">
+<select id="pcat"><option>মাছ</option><option>মুরগি</option><option>গরু</option><option>চাল-আটা</option><option>অন্যান্য</option></select>
+<input id="punit" placeholder="পরিমাণ, যেমন: 25 কেজি বস্তা">
+<input id="pprice" type="number" placeholder="দাম">
+<input id="pold" type="number" placeholder="আগের দাম (না থাকলে খালি)">
+<input id="pimg" placeholder="ছবির link (না থাকলে খালি)">
+<p>অথবা মোবাইল থেকে ছবি নাও:</p><input id="pfile" type="file" accept="image/*">
+<button class="green" onclick="save()">Save</button>
+<button class="orange" onclick="clearForm()">নতুন ফর্ম</button></div>
+<div class="box"><h2>🛒 সব পণ্য</h2><div id="list"></div></div>
+</div>
+<script>
+const PASS="Fahu@#12#";
+firebase.initializeApp({apiKey:"AIzaSyCkcigEtMDnok80H4nz2uX28a9cge84wPo",authDomain:"janani-store.firebaseapp.com",databaseURL:"https://janani-store-default-rtdb.firebaseio.com",projectId:"janani-store",storageBucket:"janani-store.firebasestorage.app",messagingSenderId:"110596803764",appId:"1:110596803764:web:0814c5ff7fc2dee49bdbe1"});
+let products={},editId="",imgData="";
+function login(){if(pass.value!==PASS)return alert("Password vul");
+loginBox.classList.add("hide");panel.classList.remove("hide");load()}
+function load(){
+firebase.database().ref("stats/views").on("value",s=>views.innerText=s.val()||0);
+firebase.database().ref("stats/daily/"+new Date().toISOString().slice(0,10)).on("value",s=>todayViews.innerText=s.val()||0);
+firebase.database().ref("products").on("value",s=>{products=s.val()||{};draw()})}
+pfile.onchange=()=>{let f=pfile.files[0];if(!f)return;
+let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{
+let c=document.createElement("canvas"),w=Math.min(700,im.width);
+c.width=w;c.height=im.height*w/im.width;
+c.getContext("2d").drawImage(im,0,0,c.width,c.height);
+imgData=c.toDataURL("image/jpeg",.7);alert("Chobi neya hoise")};im.src=r.result};r.readAsDataURL(f)};
+function save(){if(!pname.value||!pprice.value)return alert("Nam ar dam dao");
+let d={name:pname.value,cat:pcat.value,unit:punit.value,price:+pprice.value,
+oldprice:pold.value?+pold.value:"",img:imgData||pimg.value};
+let ref=editId?firebase.database().ref("products/"+editId):firebase.database().ref("products").push();
+ref.set(d).then(()=>{alert("Save hoise");clearForm()})}
+function clearForm(){editId="";imgData="";formTitle.innerText="➕ নতুন পণ্য যোগ";
+pname.value=punit.value=pprice.value=pold.value=pimg.value=pfile.value=""}
+function draw(){let h="";for(let id in products){let p=products[id];
+h+=`<div class="item">${p.img?`<img src="${p.img}">`:""}<br>
+<b>${p.name||""}</b> (${p.cat||""})<br>${p.unit||""} - ৳${p.price||0}<br>
+<button class="orange" onclick="edit('${id}')">Edit</button>
+<button class="red" onclick="del('${id}')">Delete</button></div>`}
+list.innerHTML=h||"Ponno nai"}
+function edit(id){let p=products[id];editId=id;imgData="";
+formTitle.innerText="✏️ পণ্য বদলাও";pname.value=p.name||"";pcat.value=p.cat||"অন্যান্য";
+punit.value=p.unit||"";pprice.value=p.price||"";pold.value=p.oldprice||"";
+pimg.value=(p.img||"").startsWith("data:")?"":(p.img||"");
+if((p.img||"").startsWith("data:"))imgData=p.img;scrollTo(0,0)}
+function del(id){if(confirm("Delete korba?"))firebase.database().ref("products/"+id).remove()}
+</script></body></html>
