@@ -19,8 +19,6 @@
 @keyframes move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 .banner{color:#fff;text-align:center;padding:55px 14px;transition:background .8s}
 .banner h1{font-size:38px;margin:0;transition:opacity .5s}.banner p{font-size:19px;transition:opacity .5s}
-.sold{background:#fff;margin:16px;border-radius:16px;padding:18px;text-align:center;box-shadow:0 2px 8px #0002}
-.sold b{color:#e65100;font-size:34px}.sold p{margin:5px;color:#075e32;font-weight:bold}
 .catcards{display:flex;gap:12px;overflow-x:auto;padding:16px}
 .catcard{background:#fff;border-radius:16px;padding:18px 10px;min-width:118px;text-align:center;box-shadow:0 2px 8px #0002;cursor:pointer}
 .catcard div{font-size:46px}.catcard b{display:block;margin-top:8px}
@@ -54,7 +52,6 @@ footer{background:#075e32;color:#fff;text-align:center;padding:22px;line-height:
 <button class="cartb" onclick="showCart()">🛒<br><span id="count">0</span></button></div>
 <div class="cats"><div id="catmove"></div></div>
 <div class="banner" id="banner" style="background:#e65100"><h1 id="btitle">🐔 ব্রয়লার ফিড</h1><p id="bsub">খামারিদের জন্য বিশেষ অফার</p></div>
-<div class="sold"><b><span id="soldCount">19,000</span>+</b><p>✅ সফল Sell সম্পন্ন</p></div>
 <div class="catcards">
 <div class="catcard" onclick="go('মাছ')"><div>🐟</div><b>মাছের খাবার</b></div>
 <div class="catcard" onclick="go('মুরগি')"><div>🐔</div><b>মুরগির খাবার</b></div>
@@ -95,7 +92,6 @@ const db=firebase.database();
 if(!sessionStorage.getItem("visited")){sessionStorage.setItem("visited","1");
 db.ref("stats/views").transaction(v=>(v||0)+1);
 db.ref("stats/daily/"+new Date().toISOString().slice(0,10)).transaction(v=>(v||0)+1);}
-db.ref("stats/sales").on("value",s=>{soldCount.innerText=(19000+(s.val()||0)).toLocaleString("en-US")});
 let psales={};
 db.ref("productSales").on("value",s=>{psales=s.val()||{};draw()});
 db.ref("reviews").limitToLast(50).on("value",s=>{let h="",a=[];
@@ -122,7 +118,7 @@ for(let [c,title] of secs){let cards="";
 for(let id in products){let p=products[id]||{},name=p.name||p.title||"পণ্য";
 if(catOf(p)!==c||!name.toLowerCase().includes(q))continue;n++;
 let img=p.img||p.image||p.photo||"";
-let sold=(+p.sold||0)+(psales[id]||0);
+let sold=(+p.sold||0)+(psales[id]||0)+(name.includes("মুরগি")?19000:0);
 cards+=`<div class="card">${img?`<img src="${img}">`:`<div class="noimg">🛒</div>`}
 <h3>${name}</h3><p class="small">${p.unit||""}</p>
 <p>${p.oldprice?`<span class="old">৳${p.oldprice}</span> `:""}<span class="price">৳${p.price||0}</span></p>
@@ -142,7 +138,6 @@ count.innerText=c;total.innerText=t;items.innerHTML=h||"<p>Cart খালি।<
 function showCart(){upd();cartBox.classList.remove("hide")}
 function order(){if(!Object.keys(cart).length)return alert("আগে Cart এ পণ্য দিন");
 if(!cname.value||!cphone.value||!caddr.value)return alert("নাম, মোবাইল আর ঠিকানা দিন");
-db.ref("stats/sales").transaction(v=>(v||0)+1);
 for(let id in cart)db.ref("productSales/"+id).transaction(v=>(v||0)+cart[id]);
 let m="আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।%0A%0A",t=0;
 for(let id in cart){let p=products[id],pr=p.price||0;t+=pr*cart[id];
