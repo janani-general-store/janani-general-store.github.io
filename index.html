@@ -12,11 +12,13 @@
 .head{background:#fff;display:flex;align-items:center;gap:10px;padding:12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
 .logo{color:#075e32;font-weight:bold;font-size:20px;line-height:1.2;white-space:nowrap}
 .head input{flex:1;padding:12px;border:2px solid #0a7a42;border-radius:30px;font-size:16px;min-width:0}
-.cartb{background:#ff9800;color:#fff;border:0;width:58px;height:58px;border-radius:50%;font-size:15px}
-.cats{background:#0a7a42;display:flex;gap:18px;overflow-x:auto;padding:12px;color:#fff;font-weight:bold;white-space:nowrap}
-.cats span{cursor:pointer}
-.banner{background:#1565c0;color:#fff;text-align:center;padding:55px 14px;transition:background .5s}
-.banner h1{font-size:38px;margin:0}.banner p{font-size:19px}
+.cartb{background:#ff9800;color:#fff;border:0;width:58px;height:58px;border-radius:50%;font-size:15px;cursor:pointer}
+.cats{background:#0a7a42;overflow:hidden;padding:12px 0;color:#fff;font-weight:bold;white-space:nowrap}
+.cats div{display:inline-block;animation:move 18s linear infinite}
+.cats span{cursor:pointer;margin:0 18px}
+@keyframes move{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.banner{color:#fff;text-align:center;padding:55px 14px;transition:background .8s}
+.banner h1{font-size:38px;margin:0;transition:opacity .5s}.banner p{font-size:19px;transition:opacity .5s}
 .catcards{display:flex;gap:12px;overflow-x:auto;padding:16px}
 .catcard{background:#fff;border-radius:16px;padding:18px 10px;min-width:118px;text-align:center;box-shadow:0 2px 8px #0002;cursor:pointer}
 .catcard div{font-size:46px}.catcard b{display:block;margin-top:8px}
@@ -29,56 +31,63 @@ h2.sec{color:#075e32;font-size:27px}
 .old{color:#888;text-decoration:line-through;font-size:19px}
 .price{color:#e65100;font-weight:bold;font-size:24px}
 .btns{display:flex;gap:10px;padding:14px 18px 0}
-.btns button{flex:1;border:0;color:#fff;padding:15px;border-radius:10px;font-size:17px;font-weight:bold}
+.btns button{flex:1;border:0;color:#fff;padding:15px;border-radius:10px;font-size:17px;font-weight:bold;cursor:pointer}
 .add{background:#0a7a42}.buy{background:#ff9800}
-.box{background:#fff;border-radius:14px;padding:16px;margin:16px}
-.box input,.box textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
+#cartBox{position:fixed;top:0;right:0;width:min(92vw,420px);height:100%;background:#fff;z-index:20;padding:20px;overflow:auto;box-shadow:-3px 0 15px #0004}
+#cartBox input{width:100%;padding:14px;margin:8px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
 .hide{display:none}.qty button{width:34px;height:34px;font-size:20px}
-.orderbtn{width:100%;background:#0a7a42;color:#fff;border:0;padding:15px;border-radius:10px;font-size:17px}
+.orderbtn{width:100%;background:#0a7a42;color:#fff;border:0;padding:16px;border-radius:10px;font-size:18px;font-weight:bold}
+.close{background:#fff;border:2px solid #ddd;font-size:20px;padding:4px 12px;cursor:pointer}
+.admin{text-align:center;padding:20px}.admin a{color:#075e32;font-weight:bold;text-decoration:none}
 footer{background:#075e32;color:#fff;text-align:center;padding:22px;line-height:1.7}
 </style></head><body>
 <div class="top">📞 01725010263 | WhatsApp: 01842880995 | শাহরাস্তি, চাঁদপুর</div>
 <div class="head"><div class="logo">🌾 জননী<br>জেনারেল স্টোর</div>
 <input id="search" placeholder="Product khujun..." oninput="draw()">
 <button class="cartb" onclick="showCart()">🛒<br><span id="count">0</span></button></div>
-<div class="cats">
-<span onclick="go('মাছ')">🐟 মাছ</span><span onclick="go('মুরগি')">🐔 মুরগি</span>
-<span onclick="go('গরু')">🐄 গরু</span><span onclick="go('চাল-আটা')">🍚 চাল-আটা</span>
-<span onclick="go('অন্যান্য')">🛒 অন্যান্য</span></div>
-<div class="banner" id="banner"><h1 id="btitle">🍚 পাইকারি চাল-আটা</h1><p id="bsub">দোকানদারদের জন্য সেরা রেট</p></div>
+<div class="cats"><div id="catmove"></div></div>
+<div class="banner" id="banner" style="background:#e65100"><h1 id="btitle">🐔 ব্রয়লার ফিড</h1><p id="bsub">খামারিদের জন্য বিশেষ অফার</p></div>
 <div class="catcards">
 <div class="catcard" onclick="go('মাছ')"><div>🐟</div><b>মাছের খাবার</b></div>
 <div class="catcard" onclick="go('মুরগি')"><div>🐔</div><b>মুরগির খাবার</b></div>
 <div class="catcard" onclick="go('গরু')"><div>🐄</div><b>গরুর খাবার</b></div>
 <div class="catcard" onclick="go('চাল-আটা')"><div>🍚</div><b>চাল-আটা</b></div>
-<div class="catcard" onclick="go('অন্যান্য')"><div>🛒</div><b>অন্যান্য</b></div></div>
+<div class="catcard" onclick="go('মুদি')"><div>🛒</div><b>মুদি মাল</b></div></div>
 <div class="wrap"><div id="list"></div><p id="empty" class="small">Product load hoitese...</p></div>
-<div id="cartBox" class="box hide"><h2>আপনার অর্ডার</h2><div id="items"></div>
-<h3>মোট: <span id="total">0</span> টাকা</h3>
-<p class="small">Delivery charge দূর অনুযায়ী পরে জানানো হবে।</p>
-<input id="cname" placeholder="আপনার নাম"><input id="cphone" placeholder="মোবাইল নম্বর">
-<textarea id="caddr" placeholder="বাসার ঠিকানা"></textarea>
-<button class="orderbtn" onclick="order()">WhatsApp এ অর্ডার পাঠান</button></div>
+<div class="admin">🔐 <a href="admin.html">Dokandar Panel</a></div>
+<div id="cartBox" class="hide"><button class="close" onclick="cartBox.classList.add('hide')">❌</button>
+<h2>🛒 Cart</h2><div id="items"></div>
+<h3>Total: ৳<span id="total">0</span></h3>
+<input id="cname" placeholder="Naam"><input id="cphone" placeholder="Mobile">
+<input id="caddr" placeholder="Thikana">
+<button class="orderbtn" onclick="order()">💬 WhatsApp e Order</button></div>
 <footer>জননী জেনারেল স্টোর<br>উগারিয়া গ্রাম, কালাম শপিং কমপ্লেক্স, শাহরাস্তি, চাঁদপুর<br>📞 01725010263, 01974622345, 01718090945<br>WhatsApp: 01842880995</footer>
 <script>
+const catHtml=`<span onclick="go('মাছ')">🐟 মাছ</span><span onclick="go('মুরগি')">🐔 মুরগি</span><span onclick="go('গরু')">🐄 গরু</span><span onclick="go('চাল-আটা')">🍚 চাল-আটা</span><span onclick="go('মুদি')">🛒 মুদি</span>`;
+catmove.innerHTML=catHtml+catHtml;
 const banners=[
+["🐔 ব্রয়লার ফিড","খামারিদের জন্য বিশেষ অফার","#e65100"],
 ["🍚 পাইকারি চাল-আটা","দোকানদারদের জন্য সেরা রেট","#1565c0"],
-["🐟 মাছের খাবার","সব ধরনের মাছের খাবার সেরা রেটে","#00838f"],
-["🐔 মুরগির খাবার","ব্রয়লার, লেয়ার, সোনালি মুরগির খাবার","#e65100"],
-["🐄 গরুর খাবার","গরুর মোটা-তাজা খাবার","#2e7d32"]];
+["🐄 গরুর মোটা-তাজা খাবার","পাইকারি দামে সেরা মান","#2e7d32"],
+["🐟 মাছের খাবার","সব ধরনের মাছের খাবার সেরা রেটে","#00838f"]];
 let bi=0;
-setInterval(()=>{bi=(bi+1)%banners.length;
+setInterval(()=>{btitle.style.opacity=0;bsub.style.opacity=0;
+setTimeout(()=>{bi=(bi+1)%banners.length;
 btitle.innerText=banners[bi][0];bsub.innerText=banners[bi][1];
-banner.style.background=banners[bi][2]},3000);
+banner.style.background=banners[bi][2];
+btitle.style.opacity=1;bsub.style.opacity=1},500)},3000);
 firebase.initializeApp({apiKey:"AIzaSyCkcigEtMDnok80H4nz2uX28a9cge84wPo",authDomain:"janani-store.firebaseapp.com",databaseURL:"https://janani-store-default-rtdb.firebaseio.com",projectId:"janani-store",storageBucket:"janani-store.firebasestorage.app",messagingSenderId:"110596803764",appId:"1:110596803764:web:0814c5ff7fc2dee49bdbe1"});
 if(!sessionStorage.getItem("visited")){sessionStorage.setItem("visited","1");
 firebase.database().ref("stats/views").transaction(v=>(v||0)+1);
 firebase.database().ref("stats/daily/"+new Date().toISOString().slice(0,10)).transaction(v=>(v||0)+1);}
 let products={},cart={};
-const secs=[["মাছ","🐟 মাছের খাবার ও পণ্য"],["মুরগি","🐔 মুরগির খাবার ও পণ্য"],["গরু","🐄 গরুর মোটা-তাজা খাবার"],["চাল-আটা","🍚 পাইকারি চাল-আটা"],["অন্যান্য","🛒 অন্যান্য পণ্য"]];
-function catOf(p){let c=(p.cat||p.category||"")+" "+(p.name||p.title||"");
-if(c.includes("মাছ"))return"মাছ";if(c.includes("মুরগি"))return"মুরগি";
-if(c.includes("গরু"))return"গরু";if(c.includes("চাল")||c.includes("আটা"))return"চাল-আটা";return"অন্যান্য"}
+const secs=[["মাছ","🐟 মাছের খাবার ও পণ্য"],["মুরগি","🐔 মুরগির খাবার"],["গরু","🐄 গরুর মোটা-তাজা খাবার"],["চাল-আটা","🍚 চাল ও আটা"],["মুদি","🛒 পাইকারি মুদি মাল"]];
+function catOf(p){let c=((p.cat||p.category||"")+" "+(p.name||p.title||"")).toLowerCase();
+if(c.includes("মাছ")||c.includes("mach"))return"মাছ";
+if(c.includes("মুরগি")||c.includes("murg")||c.includes("ব্রয়লার")||c.includes("লেয়ার"))return"মুরগি";
+if(c.includes("গরু")||c.includes("goru")||c.includes("ভুষি"))return"গরু";
+if(c.includes("চাল")||c.includes("আটা")||c.includes("chal")||c.includes("ata"))return"চাল-আটা";
+return"মুদি"}
 firebase.database().ref("products").on("value",s=>{products=s.val()||{};draw()},
 e=>{empty.innerText="Product load hoy nai: "+e.message});
 function go(c){let e=document.getElementById("sec-"+c);if(e)e.scrollIntoView()}
@@ -94,14 +103,14 @@ cards+=`<div class="card">${img?`<img src="${img}">`:`<div class="noimg">🛒</d
 <button class="buy" onclick="buyNow('${id}')">Buy Now</button></div></div>`}
 if(cards)h+=`<h2 class="sec" id="sec-${c}">${title}</h2>`+cards}
 list.innerHTML=h;empty.innerText=n?"":"এখনো পণ্য নাই।"}
-function addC(id){cart[id]=(cart[id]||0)+1;upd();alert("Cart এ যোগ হইছে")}
+function addC(id){cart[id]=(cart[id]||0)+1;upd()}
 function buyNow(id){cart[id]=(cart[id]||0)+1;upd();showCart()}
 function ch(id,d){cart[id]+=d;if(cart[id]<=0)delete cart[id];upd()}
 function upd(){let c=0,t=0,h="";for(let id in cart){let p=products[id];if(!p)continue;
 let name=p.name||p.title||"পণ্য",pr=p.price||0;c+=cart[id];t+=pr*cart[id];
-h+=`<p><b>${name}</b> - ৳${pr} x ${cart[id]} = ৳${pr*cart[id]}</p><div class="qty"><button onclick="ch('${id}',-1)">-</button> ${cart[id]} <button onclick="ch('${id}',1)">+</button></div>`}
+h+=`<p><b>${name}</b><br><span class="qty"><button onclick="ch('${id}',-1)">-</button> ${cart[id]} <button onclick="ch('${id}',1)">+</button></span> × ৳${pr} = ৳${pr*cart[id]}</p>`}
 count.innerText=c;total.innerText=t;items.innerHTML=h||"<p>Cart খালি।</p>"}
-function showCart(){upd();cartBox.classList.remove("hide");cartBox.scrollIntoView()}
+function showCart(){upd();cartBox.classList.remove("hide")}
 function order(){if(!Object.keys(cart).length)return alert("আগে Cart এ পণ্য দিন");
 if(!cname.value||!cphone.value||!caddr.value)return alert("নাম, মোবাইল আর ঠিকানা দিন");
 let m="আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।%0A%0A",t=0;
