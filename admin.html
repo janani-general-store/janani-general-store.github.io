@@ -7,79 +7,79 @@
 <style>
 *{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#eef6ef;padding:16px}
 .box{background:#fff;border-radius:14px;padding:16px;margin:14px auto;max-width:700px;box-shadow:0 2px 8px #0002}
-input,select{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
+input{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
 button{border:0;color:#fff;padding:13px 18px;border-radius:10px;font-size:16px;font-weight:bold;margin:4px}
-.green{background:#0a7a42}.orange{background:#ff9800}.red{background:#d32f2f}.blue{background:#1565c0}
+.green{background:#0a7a42}.orange{background:#ff9800}.red{background:#d32f2f}
 .item{border-bottom:1px solid #ddd;padding:10px 0}.item img{width:70px;height:70px;object-fit:cover;border-radius:8px}
-.hide{display:none}h1,h2{color:#075e32}
+.hide{display:none}h1,h2{color:#075e32}.small{color:#555}
 </style></head><body>
 <div class="box" id="loginBox"><h1>🔐 Admin Login</h1>
 <input id="pass" type="password" placeholder="Password">
-<button class="green" onclick="login()">Login</button></div>
+<button class="green" id="loginBtn">Login</button></div>
 <div id="panel" class="hide">
 <div class="box"><h1>🌾 জননী জেনারেল স্টোর Admin</h1>
 <p>👀 মোট visitor: <b id="views">0</b></p>
 <p>📅 আজকের visitor: <b id="todayViews">0</b></p></div>
 <div class="box"><h2 id="formTitle">➕ নতুন পণ্য যোগ</h2>
 <input id="pname" placeholder="পণ্যের নাম">
-<select id="pcat" onchange="catChange()"></select>
-<input id="newcat" class="hide" placeholder="নতুন ক্যাটাগরির নাম লিখো, যেমন: হাঁস">
+<input id="pcat" list="catlist" placeholder="ক্যাটাগরি বাছাই করো বা নিজে লিখো: হাঁস / তেল">
+<datalist id="catlist"></datalist>
+<p class="small">মাছ, মুরগি, গরু, চাল-আটা, অন্যান্য ছাড়া যেকোনো নাম নিজে লিখলেই হবে।</p>
 <input id="punit" placeholder="পরিমাণ, যেমন: 25 কেজি বস্তা">
 <input id="pprice" type="number" placeholder="দাম">
 <input id="pold" type="number" placeholder="আগের দাম (না থাকলে খালি)">
 <input id="pimg" placeholder="ছবির link (না থাকলে খালি)">
 <p>অথবা মোবাইল থেকে ছবি নাও:</p><input id="pfile" type="file" accept="image/*">
-<button class="green" onclick="save()">Save</button>
-<button class="orange" onclick="clearForm()">নতুন ফর্ম</button></div>
+<button class="green" id="saveBtn">Save</button>
+<button class="orange" id="clearBtn">নতুন ফর্ম</button></div>
 <div class="box"><h2>🛒 সব পণ্য</h2><div id="list"></div></div>
 </div>
 <script>
-const PASS="Fahu@#12#";
+var PASS="Fahu@#12#";
+var $=function(id){return document.getElementById(id)};
 firebase.initializeApp({apiKey:"AIzaSyCkcigEtMDnok80H4nz2uX28a9cge84wPo",authDomain:"janani-store.firebaseapp.com",databaseURL:"https://janani-store-default-rtdb.firebaseio.com",projectId:"janani-store",storageBucket:"janani-store.firebasestorage.app",messagingSenderId:"110596803764",appId:"1:110596803764:web:0814c5ff7fc2dee49bdbe1"});
-let products={},editId="",imgData="",cats=["মাছ","মুরগি","গরু","চাল-আটা","অন্যান্য"];
-function login(){if(pass.value!==PASS)return alert("Password vul");
-loginBox.classList.add("hide");panel.classList.remove("hide");load()}
+var products={},editId="",imgData="",cats=["মাছ","মুরগি","গরু","চাল-আটা","অন্যান্য"];
+$("loginBtn").onclick=function(){
+if($("pass").value!==PASS){alert("Password vul");return}
+$("loginBox").classList.add("hide");
+$("panel").classList.remove("hide");load()};
 function load(){
-firebase.database().ref("stats/views").on("value",s=>views.innerText=s.val()||0);
-firebase.database().ref("stats/daily/"+new Date().toISOString().slice(0,10)).on("value",s=>todayViews.innerText=s.val()||0);
-firebase.database().ref("categories").on("value",s=>{
-let extra=Object.values(s.val()||{});
-cats=["মাছ","মুরগি","গরু","চাল-আটা","অন্যান্য",...extra.filter(c=>!["মাছ","মুরগি","গরু","চাল-আটা","অন্যান্য"].includes(c))];
-drawCats()});
-firebase.database().ref("products").on("value",s=>{products=s.val()||{};draw()})}
-function drawCats(sel){let cur=sel||pcat.value;
-pcat.innerHTML=cats.map(c=>`<option>${c}</option>`).join("")+
-`<option value="__new">➕ নতুন ক্যাটাগরি যোগ</option>`;
-if(cats.includes(cur))pcat.value=cur;catChange()}
-function catChange(){newcat.classList.toggle("hide",pcat.value!=="__new")}
-pfile.onchange=()=>{let f=pfile.files[0];if(!f)return;
-let r=new FileReader();r.onload=()=>{let im=new Image();im.onload=()=>{
-let c=document.createElement("canvas"),w=Math.min(700,im.width);
+firebase.database().ref("stats/views").on("value",function(s){$("views").innerText=s.val()||0});
+firebase.database().ref("stats/daily/"+new Date().toISOString().slice(0,10)).on("value",function(s){$("todayViews").innerText=s.val()||0});
+firebase.database().ref("categories").on("value",function(s){
+var extra=Object.values(s.val()||{});
+cats=["মাছ","মুরগি","গরু","চাল-আটা","অন্যান্য"].concat(extra);
+cats=cats.filter(function(c,i){return cats.indexOf(c)===i});
+$("catlist").innerHTML=cats.map(function(c){return '<option value="'+c+'">'}).join("")});
+firebase.database().ref("products").on("value",function(s){products=s.val()||{};draw()})}
+$("pfile").onchange=function(){var f=$("pfile").files[0];if(!f)return;
+var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){
+var c=document.createElement("canvas"),w=Math.min(700,im.width);
 c.width=w;c.height=im.height*w/im.width;
 c.getContext("2d").drawImage(im,0,0,c.width,c.height);
-imgData=c.toDataURL("image/jpeg",.7);alert("Chobi neya hoise")};im.src=r.result};r.readAsDataURL(f)};
-async function save(){if(!pname.value||!pprice.value)return alert("Nam ar dam dao");
-let cat=pcat.value;
-if(cat==="__new"){cat=newcat.value.trim();
-if(!cat)return alert("Notun categoryr nam likho");
-if(!cats.includes(cat))await firebase.database().ref("categories").push(cat)}
-let d={name:pname.value,cat:cat,unit:punit.value,price:+pprice.value,
-oldprice:pold.value?+pold.value:"",img:imgData||pimg.value};
-let ref=editId?firebase.database().ref("products/"+editId):firebase.database().ref("products").push();
-ref.set(d).then(()=>{alert("Save hoise");clearForm();drawCats(cat)})}
-function clearForm(){editId="";imgData="";formTitle.innerText="➕ নতুন পণ্য যোগ";
-pname.value=punit.value=pprice.value=pold.value=pimg.value=pfile.value=newcat.value=""}
-function draw(){let h="";for(let id in products){let p=products[id];
-h+=`<div class="item">${p.img?`<img src="${p.img}">`:""}<br>
-<b>${p.name||""}</b> (${p.cat||""})<br>${p.unit||""} - ৳${p.price||0}<br>
-<button class="orange" onclick="edit('${id}')">Edit</button>
-<button class="red" onclick="del('${id}')">Delete</button></div>`}
-list.innerHTML=h||"Ponno nai"}
-function edit(id){let p=products[id];editId=id;imgData="";
-formTitle.innerText="✏️ পণ্য বদলাও";pname.value=p.name||"";
-if(p.cat&&!cats.includes(p.cat))cats.push(p.cat);
-drawCats(p.cat);punit.value=p.unit||"";pprice.value=p.price||"";pold.value=p.oldprice||"";
-pimg.value=(p.img||"").startsWith("data:[STRIPPED]
-if((p.img||"").startsWith("data:"))imgData=p.img;scrollTo(0,[STRIPPED]
-function del(id){if(confirm("Delete korba?"))firebase.database().ref("products/"+id).remove()}
+imgData=c.toDataURL("image/jpeg",0.7);alert("Chobi neya hoise")};im.src=r.result};r.readAsDataURL(f)};
+$("saveBtn").onclick=function(){
+if(!$("pname").value||!$("pprice").value){alert("Nam ar dam dao");return}
+var cat=$("pcat").value.trim()||"অন্যান্য";
+if(cats.indexOf(cat)<0)firebase.database().ref("categories").push(cat);
+var d={name:$("pname").value,cat:cat,unit:$("punit").value,price:+$("pprice").value,
+oldprice:$("pold").value?+$("pold").value:"",img:imgData||$("pimg").value};
+var ref=editId?firebase.database().ref("products/"+editId):firebase.database().ref("products").push();
+ref.set(d).then(function(){alert("Save hoise");clearForm()})};
+function clearForm(){editId="";imgData="";$("formTitle").innerText="➕ নতুন পণ্য যোগ";
+["pname","pcat","punit","pprice","pold","pimg","pfile"].forEach(function(i){$(i).value=""})}
+$("clearBtn").onclick=clearForm;
+function draw(){var h="";for(var id in products){var p=products[id];
+h+='<div class="item">'+(p.img?'<img src="'+p.img+'"><br>':"")+
+"<b>"+(p.name||"")+"</b> ("+(p.cat||"")+")<br>"+(p.unit||"")+" - ৳"+(p.price||0)+"<br>"+
+'<button class="orange" onclick="editP(\''+id+'\')">Edit</button>'+
+'<button class="red" onclick="delP(\''+id+'\')">Delete</button></div>'}
+$("list").innerHTML=h||"Ponno nai"}
+window.editP=function(id){var p=products[id];editId=id;imgData="";
+$("formTitle").innerText="✏️ পণ্য বদলাও";$("pname").value=p.name||"";$("pcat").value=p.cat||"";
+$("punit").value=p.unit||"";$("pprice").value=p.price||"";$("pold").value=p.oldprice||"";
+var im=p.img||"";
+if(im.length>200){imgData=im;$("pimg").value=""}else{$("pimg").value=im}
+window.scrollTo(0,0)};
+window.delP=function(id){if(confirm("Delete korba?"))firebase.database().ref("products/"+id).remove()};
 </script></body></html>
