@@ -135,7 +135,7 @@ for(let [c,title] of secs){let cards="";
 for(let id in products){let p=products[id]||{},name=p.name||p.title||"পণ্য";
 if(catOf(p)!==c||!name.toLowerCase().includes(q))continue;n++;
 let img=p.img||p.image||p.photo||"";
-let sold=(+p.sold||0)+(psales[id]||0)+(name.includes("মুরগি")?19000:0);
+let sold=(+p.sold||0)+(psales[id]||0)+(catOf(p)=="মুরগি"?19000:0);
 cards+=`<div class="card">${img?`<img class="pic" src="${img}">`:`<div class="noimg">${E.cart}</div>`}
 <h3>${name}</h3><p class="small">${p.unit||""}</p>
 <p>${p.oldprice?`<span class="old">৳${p.oldprice}</span> `:""}<span class="price">৳${p.price||0}</span></p>
@@ -145,20 +145,4 @@ ${sold?`<p class="psold">${E.ok} ${sold.toLocaleString("en-US")}+ Sell হয়
 <button class="rbtn" onclick="reviewFor('${name.replace(/'/g,"")}')">${E.star} এই পণ্যের Review দিন</button></div>`}
 if(cards)h+=`<h2 class="sec" id="sec-${c}">${title}</h2>`+cards}
 list.innerHTML=h;empty.innerText=n?"":"এখনো পণ্য নাই।"}
-function addC(id){cart[id]=(cart[id]||0)+1;upd()}
-function buyNow(id){cart[id]=(cart[id]||0)+1;upd();showCart()}
-function ch(id,d){cart[id]+=d;if(cart[id]<=0)delete cart[id];upd()}
-function upd(){let c=0,t=0,h="";for(let id in cart){let p=products[id];if(!p)continue;
-let name=p.name||p.title||"পণ্য",pr=p.price||0;c+=cart[id];t+=pr*cart[id];
-h+=`<p><b>${name}</b><br><span class="qty"><button onclick="ch('${id}',-1)">-</button> ${cart[id]} <button onclick="ch('${id}',1)">+</button></span> × ৳${pr} = ৳${pr*cart[id]}</p>`}
-document.getElementById("count").innerText=c;total.innerText=t;items.innerHTML=h||"<p>Cart খালি।</p>"}
-function showCart(){upd();cartBox.classList.remove("hide")}
-function order(){if(!Object.keys(cart).length)return alert("আগে Cart এ পণ্য দিন");
-if(!cname.value||!cphone.value||!caddr.value)return alert("নাম, মোবাইল আর ঠিকানা দিন");
-for(let id in cart)db.ref("productSales/"+id).transaction(v=>(v||0)+cart[id]);
-let m="আসসালামু আলাইকুম, আমি অর্ডার করতে চাই।%0A%0A",t=0;
-for(let id in cart){let p=products[id],pr=p.price||0;t+=pr*cart[id];
-m+=`${p.name||p.title||"পণ্য"} (${p.unit||""}) - ৳${pr} x ${cart[id]} = ৳${pr*cart[id]}%0A`}
-m+=`%0Aমোট: ৳${t} (delivery charge বাদে)%0A%0Aনাম: ${cname.value}%0Aমোবাইল: ${cphone.value}%0Aঠিকানা: ${caddr.value}`;
-open("https://wa.me/8801842880995?text="+m)}
-</script></body></html>
+function addC(id){cart[id]=(cart
