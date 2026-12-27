@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>জননী জেনারেল স্টোর | মাছ মুরগি গরুর খাবার ও পাইকারি চাল-আটা, শাহরাস্তি চাঁদপুর</title>
+<meta name="description" content="জননী জেনারেল স্টোর, উগারিয়া, শাহরাস্তি, চাঁদপুর। মাছের খাবার, মুরগির খাবার, গরুর খাবার ও পাইকারি চাল-আটা সেরা রেটে। ফোন: 01725010263, 01974622345, 01718090945, WhatsApp: 01842880995">
+<meta name="keywords" content="জননী জেনারেল স্টোর, মাছের খাবার, মুরগির খাবার, গরুর খাবার, পাইকারি চাল, আটা, শাহরাস্তি, চাঁদপুর, fish feed, poultry feed, cattle feed">
+<meta property="og:title" content="জননী জেনারেল স্টোর, শাহরাস্তি">
+<meta property="og:description" content="মাছ মুরগি গরুর খাবার ও পাইকারি চাল-আটা। ফোন: 01725010263, WhatsApp: 01842880995">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#eef6ef}
+.top{background:#075e32;color:#fff;text-align:center;padding:10px;font-size:15px;line-height:1.6}
+.head{background:#fff;display:flex;align-items:center;gap:10px;padding:12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 8px #0002}
+.logo{color:#075e32;font-weight:bold;font-size:20px;line-height:1.2;white-space:nowrap}
+.head input{flex:1;padding:12px;border:2px solid #0a7a42;border-radius:30px;font-size:16px;min-width:0}
+.cartb{background:#ff9800;color:#fff;border:0;width:58px;height:58px;border-radius:50%;font-size:15px}
+.cats{background:#0a7a42;display:flex;gap:18px;overflow-x:auto;padding:12px;color:#fff;font-weight:bold;white-space:nowrap}
+.cats span{cursor:pointer}
+.banner{background:#1565c0;color:#fff;text-align:center;padding:55px 14px}
+.banner h1{font-size:38px;margin:0}.banner p{font-size:19px}
+.catcards{display:flex;gap:12px;overflow-x:auto;padding:16px}
+.catcard{background:#fff;border-radius:16px;padding:18px 10px;min-width:118px;text-align:center;box-shadow:0 2px 8px #0002;cursor:pointer}
+.catcard div{font-size:46px}.catcard b{display:block;margin-top:8px}
+.wrap{max-width:900px;margin:auto;padding:6px 16px 30px}
+h2.sec{color:#075e32;font-size:27px}
+.card{background:#fff;border-radius:18px;overflow:hidden;margin:18px 0;box-shadow:0 3px 12px #0002;text-align:center;padding-bottom:18px}
+.card img{width:100%;height:240px;object-fit:cover;background:#dcefe2}
+.noimg{height:240px;background:#dcefe2;font-size:90px;line-height:240px}
+.card h3{font-size:24px;margin:16px 10px 6px}.small{color:#555}
+.old{color:#888;text-decoration:line-through;font-size:19px}
+.price{color:#e65100;font-weight:bold;font-size:24px}
+.btns{display:flex;gap:10px;padding:14px 18px 0}
+.btns button{flex:1;border:0;color:#fff;padding:15px;border-radius:10px;font-size:17px;font-weight:bold}
+.add{background:#0a7a42}.buy{background:#ff9800}
+.box{background:#fff;border-radius:14px;padding:16px;margin:16px}
+.box input,.box textarea{width:100%;padding:12px;margin:6px 0;border:1px solid #bbb;border-radius:8px;font-size:16px}
+.hide{display:none}.qty button{width:34px;height:34px;font-size:20px}
+.orderbtn{width:100%;background:#0a7a42;color:#fff;border:0;padding:15px;border-radius:10px;font-size:17px}
+footer{background:#075e32;color:#fff;text-align:center;padding:22px;line-height:1.7}
+</style></head><body>
+<div class="top">📞 01725010263, 01974622345, 01718090945<br>WhatsApp: 01842880995 | শাহরাস্তি, চাঁদপুর</div>
+<div class="head"><div class="logo">🌾 জননী<br>জেনারেল স্টোর</div>
+<input id="search" placeholder="Product khujun..." oninput="draw()">
+<button class="cartb" onclick="showCart()">🛒<br><span id="count">0</span></button></div>
+<div class="cats" id="catbar"></div>
+<div class="banner"><h1>🍚 পাইকারি চাল-আটা</h1><p>দোকানদারদের জন্য সেরা রেট</p></div>
+<div class="catcards" id="catcards"></div>
+<div class="wrap"><h2 class="sec" id="secTitle">🛒 সব পণ্য</h2>
+<p class="small">শাহরাস্তি, চাঁদপুরে মাছের খাবার, মুরগির খাবার, গরুর খাবার ও পাইকারি চাল-আটা।</p>
+<div id="list"></div><p id="empty" class="small"></p></div>
+<div id="cartBox" class="box hide"><h2>আপনার অর্ডার</h2><div id="items"></div>
+<h3>মোট: <span id="total">0</span> টাকা</h3>
+<p class="small">Delivery charge দূর অনুযায়ী পরে জানানো হবে।</p>
+<input id="cname" placeholder="আপনার নাম"><input id="cphone" placeholder="মোবাইল নম্বর">
+<textarea id="caddr" placeholder="বাসার ঠিকানা"></textarea>
+<button class="orderbtn" onclick="order()">WhatsApp এ অর্ডার পাঠান</button></div>
+<footer>জননী জেনারেল স্টোর<br>উগারিয়া গ্রাম, কালাম শপিং কমপ্লেক্স, শাহরাস্তি, চাঁদপুর<br>📞 01725010263, 01974622345, 01718090945<br>WhatsApp: 01842880995</footer>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyCkcigEtMDnok80H4nz2uX28a9cge84wPo",authDomain:"janani-store.firebaseapp.com",databaseURL:"https://janani-store-default-rtdb.firebaseio.com",projectId:"janani-store",storageBucket:"janani-store.firebasestorage.app",messagingSenderId:"110596803764",appId:"1:110596803764:web:0814c5ff7fc2dee49bdbe1"});
+if(!sessionStorage.getItem("visited")){sessionStorage.setItem("visited","1");
+firebase.database().ref("stats/views").transaction(v=>(v||0)+1);
+let today=new Date().toISOString().slice(0,10);
+firebase.database().ref("stats/daily/"+today).transaction(v=>(v||0)+1);}
+let products={},cart={},cat="";
+const icons={"মাছ":"🐟","মুরগি":"🐔","গরু":"🐄","চাল-আটা":"🍚","অন্যান্য":"🛒"};
+firebase.database().ref("products").on("value",s=>{products=s.val()||{};drawCats();draw()});
+function drawCats(){let cats=["মাছ","মুরগি","গরু","চাল-আটা"];
+for(let id in products){let c=products[id].cat||"অন্যান্য";if(!cats.includes(c))cats.push(c)}
+catbar.innerHTML=`<span onclick="setCat('')">সব</span>`+cats.map(c=>`<span onclick="setCat('${c}')">${icons[c]||"🛒"} ${c}</span>`).join("");
+catcards.innerHTML=cats.map(c=>`<div class="catcard" onclick="setCat('${c}')"><div>${icons[c]||"🛒"}</div><b>${c}</b></div>`).join("")+
+`<div class="catcard" onclick="setCat('')"><div>🛒</div><b>সব পণ্য</b></div>`}
+function setCat(c){cat=c;secTitle.innerText=c?"🛒 "+c:"🛒 সব পণ্য";draw();scrollTo(0,650)}
+function draw(){let q=search.value.toLowerCase(),h="",n=0;
+for(let id in products){let p=products[id];
+if(cat&&(p.cat||"অন্যান্য")!==cat)continue;
+if(!p.name.toLowerCase().includes(q))continue;n++;
+h+=`<div class="card">${p.img?`<img src="${p.img}">`:`<div class="noimg">🛒</div>`}
+<h3>${p.name}</h3><p class="small">${p.unit||""}</p>
+<p>${p.oldprice?`<span class="old">৳${p.oldprice}</span> `:""}<span class="price">৳${p.price}</span></p>
+<div class="btns"><button class="add" onclick="addC('${id}')">Add to Cart</button>
+<button class="buy" onclick="buyNow('${id}')">Buy Now</button></div></div>`}
+list.innerHTML=h;empty.innerText=n?"":"এই ভাগে এখনো পণ্য নাই।"}
+function addC(id){cart[id]=(cart[id]||0)+1;upd();alert("Cart এ যোগ হইছে")}
+function buyNow(id){cart[id]=(cart[id]||0)+1;upd();showCart()}
+function ch(id,d){cart
